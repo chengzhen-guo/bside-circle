@@ -9,6 +9,7 @@ import { hashPassword } from "@/src/lib/password";
 import { createPost } from "@/src/domain/posts";
 import { torontoDayStart, torontoWeekday } from "@/src/lib/time";
 import type { Actor } from "@/src/domain/actor";
+import { seedDraftLegalDocuments } from "@/src/governance/membership";
 
 export const SOURCE_POLICY_SEED = [
   {
@@ -81,6 +82,7 @@ export async function seed(db: Db, opts: { adminPassword: string; now?: Date }) 
   });
   const [coop] = await db.select().from(organizations).where(eq(organizations.slug, "circle-coop"));
   await db.insert(organizationRoles).values({ organizationId: coop.id, userId: admin.id, role: "admin" }).onConflictDoNothing();
+  await seedDraftLegalDocuments(db, coop.id);
 
   const demoPw = opts.adminPassword + "-demo";
   const mei = await upsertUser(db, { email: "mei@example.invalid", handle: "demo_mei", displayName: "Mei（示例）", city: "markham", bio: "示例账户：喜欢喝茶和桌游。", interests: ["喝茶", "桌游"], password: demoPw, synthetic: true });

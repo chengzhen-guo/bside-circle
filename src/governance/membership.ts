@@ -4,7 +4,7 @@
  * recorded by someone holding an authorized organization role, with an authority reference.
  * The legal approval procedure must be confirmed by Ontario co-op counsel before launch.
  */
-import { and, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/src/db/types";
 import {
   agreementAcceptances,
@@ -13,6 +13,8 @@ import {
   membershipApplications,
   membershipApprovals,
   organizationRoles,
+  organizations,
+  profiles,
 } from "@/src/db/schema";
 import { AppError } from "@/src/lib/errors";
 import { flags } from "@/src/lib/flags";
@@ -147,4 +149,61 @@ export async function isCooperativeMember(db: Db, userId: string, organizationId
       ),
     );
   return rows.length > 0;
+}
+
+/* ───────────────────────── Read models for the Member Centre UI ───────────────────────── */
+
+export async function getCoop(db: Db) {
+  const [org] = await db.select().from(organizations).where(eq(organizations.type, "community_coop")).limit(1);
+  return org ?? null;
+}
+
+export async function listRequiredDocuments(db: Db, organizationId: string) {
+  return db
+    .select()
+    .from(legalDocuments)
+    .where(eq(legalDocuments.organizationId, organizationId))
+    .orderBy(legalDocuments.kind);
+}
+
+export async function myMembershipStatus(db: Db, viewer: Viewer, organizationId: string, o: Opt = {}) {
+  assertEnabled(o.enabled);
+  const actor = requireActive(viewer);
+  const apps = await db
+    .select()
+    .from(membershipApplications)
+    .where(and(eq(membershipApplications.userId, actor.id), eq(membershipApplications.organizationId, organizationId)))
+    .orderBy(desc(membershipApplications.createdAt));
+  return { member: await isCooperativeMember(db, actor.id, organizationId), applications: apps };
+}
+
+export async function listPendingApplications(db: Db, viewer: Viewer, organizationId: string, o: Opt = {}) {
+  assertEnabled(o.enabled);
+  const actor = requireActive(viewer);
+  if (!(await hasOrgRole(db, actor.id, organizationId, REVIEWER_ROLES))) throw new AppError("forbidden");
+  return db
+    .select({
+      id: membershipApplications.id,
+      statement: membershipApplications.statement,
+      submittedAt: membershipApplications.submittedAt,
+      handle: profiles.handle,
+      displayName: profiles.displayName,
+    })
+    .from(membershipApplications)
+    .innerJoin(profiles, eq(profiles.userId, membershipApplications.userId))
+    .where(and(eq(membershipApplications.organizationId, organizationId), eq(membershipApplications.status, "pending_review")))
+    .orderBy(membershipApplications.submittedAt);
+}
+
+/** Placeholder DRAFT documents so the flow can be exercised. Content must be replaced after legal review. */
+export async function seedDraftLegalDocuments(db: Db, organizationId: string) {
+  const kinds = ["membership_application", "bylaws", "member_agreement", "privacy"] as const;
+  for (const kind of kinds) {
+    for (const locale of ["zh-CN"] as const) {
+      await db
+        .insert(legalDocuments)
+        .values({ organizationId, kind, version: "draft-0", locale, contentHash: `draft-0-${kind}`, url: null })
+        .onConflictDoNothing();
+    }
+  }
 }
