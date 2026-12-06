@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Flash } from "@/components/flash";
 import { desc } from "drizzle-orm";
 import { moderateAction, revokeSourceAction } from "@/app/actions";
 import { AppealsQueue } from "@/components/admin/appeals-queue";
@@ -24,7 +25,8 @@ function ActionButton({ c, action, label, danger }: { c: { id: string; targetTyp
   );
 }
 
-export default async function AdminPage() {
+export default async function AdminPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+  const { error } = await searchParams;
   const viewer = await getViewer();
   const { locale, t } = await getDict();
   if (!viewer || !isModerator(viewer)) return <p className="card p-6 text-sm">{t.admin.forbidden}</p>;
@@ -35,6 +37,7 @@ export default async function AdminPage() {
 
   return (
     <div className="space-y-8">
+      <Flash error={error ? `${t.common.error} (${error})` : null} />
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-xl font-bold">{t.admin.title}</h1>
         <Link href="/admin/metrics" className="text-sm text-accent underline">{locale === "zh-CN" ? "运营指标" : "Ops metrics"}</Link>

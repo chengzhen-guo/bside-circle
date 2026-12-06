@@ -5,6 +5,7 @@ import {
   bookmarks,
   CHANNELS,
   comments,
+  creatorImports,
   moderationCases,
   posts,
   profiles,
@@ -274,6 +275,11 @@ export async function deleteOwnPost(db: Db, viewer: Viewer, id: string) {
   if (!row || row.authorId !== actor.id) throw new AppError("not_found");
   // Soft delete + drop embedding so it can never resurface in vector retrieval.
   await db.update(posts).set({ status: "deleted", embedding: null }).where(eq(posts.id, id));
+  // Keep the creator-import record in sync (deleting an imported post == withdrawing it).
+  await db
+    .update(creatorImports)
+    .set({ status: "withdrawn", withdrawnAt: new Date() })
+    .where(and(eq(creatorImports.postId, id), eq(creatorImports.status, "published")));
   await audit(db, { actorId: actor.id, action: "post.delete_own", targetType: "post", targetId: id });
 }
 

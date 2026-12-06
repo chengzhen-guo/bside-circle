@@ -217,3 +217,24 @@ describe("source removal requests", () => {
     await expect(createRemovalRequest(db, { source: "mock-events", originalUrl: "https://a.example.com/y" }, "ip-3")).resolves.toBeTruthy();
   });
 });
+
+describe("import record sync on plain post deletion", () => {
+  it("deleting an imported post marks the import withdrawn", async () => {
+    const { deleteOwnPost } = await import("@/src/domain/posts");
+    const { creatorImports } = await import("@/src/db/schema");
+    const { publishImport, IMPORT_CONSENT_VERSION } = await import("@/src/connectors/creator-import");
+    const db = await createTestDb();
+    const u = await makeUser(db);
+    const res = await publishImport(db, u, {
+      url: "https://www.xiaohongshu.com/explore/abc123",
+      consent: true,
+      consentVersion: IMPORT_CONSENT_VERSION,
+      channel: "lifestyle",
+      title: "我的冷泡茶笔记",
+      body: "自己写的内容，授权转载",
+    });
+    await deleteOwnPost(db, u, res.post.id);
+    const [row] = await db.select().from(creatorImports);
+    expect(row.status).toBe("withdrawn");
+  });
+});
