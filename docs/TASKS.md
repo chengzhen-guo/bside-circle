@@ -23,7 +23,7 @@
 - `pnpm test:e2e`（Playwright / Chromium）：7 项全部通过 —— Feed 与示例标注、频道过滤、语言切换、注册→发帖→Feed/搜索/AI 均可见、外部结果来源与违规 fixture 过滤、零结果→起草→未确认不发帖、举报→管理员移除→匿名 404。
 - `pnpm build` + `next start`（Team E 工作树）：通过；CSP 与 HSTS 响应头已用 curl 确认。浏览器打开 `/`、`/ai`、`/source-removal`、`/members`，控制台无 CSP 报错（开发模式）。
 - 修复：Playwright 先启动 webServer、后执行 globalSetup，原 globalSetup 删除 `.data/e2e` 会破坏运行中的 PGlite（`mdopenfork`）；改为在 webServer 命令里先清库。本机文件系统慢（Next 报 “Slow filesystem”），冷编译需 4–6 分钟，所以本地允许复用已启动的 e2e 服务器（CI 不复用），超时提高到 10 分钟。
-- 验收标准 #8（CI 含 lint、typecheck、unit、integration、关键 e2e）：✅ 已配置，且本地全部通过；GitHub Actions 尚未实际运行（代码未推送）。
+- 验收标准 #8（CI 含 lint、typecheck、unit、integration、关键 e2e）：✅ 本地与 GitHub Actions 首次运行均全部通过。
 
 
 ### 2026-12-06 · P0 MVP 第一轮
@@ -45,7 +45,7 @@
 | 5 | 组织/角色无越权；敏感数据不进公开索引 | ✅ 普通用户无法审核；跨组织审批被拒；Feed 不含邮箱 |
 | 6 | 入会未获授权审批不显示为正式成员 | ✅ 文档未接受不可提交；自审批、无 authorityRef、无角色均拒绝 |
 | 7 | 举报→审核→申诉→审计可测试；非法招揽不推荐 | ✅ 申诉需不同审核员；紧急原因升级；招揽帖进入 pending；违规外部结果丢弃 |
-| 8 | CI 通过 lint、typecheck、unit、integration、关键 e2e | ✅ 第二轮补齐 e2e（7 项本地通过）；GitHub Actions 待推送后运行 |
+| 8 | CI 通过 lint、typecheck、unit、integration、关键 e2e | ✅ 第二轮补齐 e2e（7 项本地通过）；GitHub Actions 首次运行全部通过（2026-12-06） |
 
 ## P0-A Foundation / 原生社区
 
