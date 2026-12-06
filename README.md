@@ -63,7 +63,7 @@ docs/                路线图、任务进度、ADR、来源登记
 | `FEATURE_EXTERNAL_CONNECTORS` | false | 关闭时 Gateway 拒绝全部外部来源；打开后仍需 `source_policies` 为 approved |
 | `FEATURE_MEMBERSHIP` | false | 合作社入会模块（等待章程与律师确认） |
 | `FEATURE_DIRECT_MESSAGES` | false | 私信（P1，未实现） |
-| `FEATURE_REAL_MODEL` | false | 真实模型供应商（P1，未接入） |
+| `FEATURE_REAL_MODEL` | false | 真实模型（Anthropic 适配器；还需 `ANTHROPIC_API_KEY`，受全局/单用户日预算约束，只做意图补全与起草润色） |
 | `SHOW_SYNTHETIC_CONTENT` | 开发 true / 生产 false | 是否显示 synthetic 演示内容 |
 
 ## 安全与合规要点

@@ -13,7 +13,6 @@ export default defineConfig({
   timeout: 120_000,
   expect: { timeout: 30_000 },
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
-  globalSetup: "./tests/e2e/global-setup.ts",
   use: {
     baseURL,
     locale: "zh-CN",
@@ -23,10 +22,13 @@ export default defineConfig({
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
-    command: `pnpm dev --port ${PORT}`,
+    // Start from an empty embedded DB. Done here (not in globalSetup) because Playwright starts the
+    // webServer before globalSetup, and the readiness probe already opens the database.
+    command: `node -e "require('fs').rmSync('.data/e2e',{recursive:true,force:true})" && pnpm dev --port ${PORT}`,
     url: baseURL,
-    timeout: 240_000,
-    reuseExistingServer: false,
+    timeout: 600_000,
+    // Locally, a pre-started e2e server (same env, fresh .data/e2e) may be reused to skip a cold compile.
+    reuseExistingServer: !process.env.CI,
     stdout: "pipe",
     env: {
       PGLITE_DIR: ".data/e2e",
