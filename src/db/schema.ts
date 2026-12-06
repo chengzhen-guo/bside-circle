@@ -173,6 +173,8 @@ export const posts = pgTable(
     originalUrl: text("original_url"),
     isSynthetic: boolean("is_synthetic").notNull().default(false),
     embedding: vector("embedding", { dimensions: EMBEDDING_DIM }),
+    /** Set when the author edits title/body after publishing. */
+    editedAt: timestamp("edited_at", { withTimezone: true }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -522,4 +524,72 @@ export const cooperativeMembers = pgTable(
     endedAt: timestamp("ended_at", { withTimezone: true }),
   },
   (t) => [uniqueIndex("cooperative_members_uq").on(t.organizationId, t.userId)],
+);
+
+/* ─────────────────────── Sprint 2 (2026-12-06) shared tables ─────────────────────── */
+
+/** In-app notifications (no email/push in MVP). */
+export const notifications = pgTable(
+  "notifications",
+  {
+    id: id(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    kind: text("kind", { enum: ["comment", "moderation", "appeal", "import", "privacy", "system"] }).notNull(),
+    /** Small structured payload: ids and short labels only, never private message bodies. */
+    payload: jsonb("payload").notNull().default({}),
+    readAt: timestamp("read_at", { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("notifications_user_idx").on(t.userId, t.createdAt)],
+);
+
+/** Creator-authorized import of the creator's OWN content from another platform (CLAUDE.md §5). */
+export const creatorImports = pgTable(
+  "creator_imports",
+  {
+    id: id(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    platform: text("platform", { enum: ["xiaohongshu", "instagram", "wechat", "other"] }).notNull(),
+    originalUrl: text("original_url").notNull(),
+    /** Creator affirmed they own the content and authorize Circle to republish it. */
+    consentAt: timestamp("consent_at", { withTimezone: true }).notNull(),
+    consentVersion: text("consent_version").notNull(),
+    status: text("status", { enum: ["published", "withdrawn"] }).notNull().default("published"),
+    postId: text("post_id").references(() => posts.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+    withdrawnAt: timestamp("withdrawn_at", { withTimezone: true }),
+  },
+  (t) => [index("creator_imports_user_idx").on(t.userId)],
+);
+
+/** Privacy requests (access/export, deletion) — PIPEDA-style workflow, legal review pending. */
+export const dataRequests = pgTable("data_requests", {
+  id: id(),
+  userId: text("user_id").references(() => users.id, { onDelete: "set null" }),
+  kind: text("kind", { enum: ["export", "delete"] }).notNull(),
+  status: text("status", { enum: ["open", "completed", "rejected"] }).notNull().default("open"),
+  createdAt: createdAt(),
+  completedAt: timestamp("completed_at", { withTimezone: true }),
+});
+
+/** Model usage ledger for cost caps (ADR-0006). */
+export const modelUsage = pgTable(
+  "model_usage",
+  {
+    id: id(),
+    userId: text("user_id").references(() => users.id, { onDelete: "set null" }),
+    adapter: text("adapter").notNull(),
+    model: text("model").notNull(),
+    purpose: text("purpose").notNull(),
+    inputTokens: integer("input_tokens").notNull().default(0),
+    outputTokens: integer("output_tokens").notNull().default(0),
+    costMicros: integer("cost_micros").notNull().default(0),
+    status: text("status", { enum: ["ok", "error", "timeout", "budget_exceeded", "fallback"] }).notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("model_usage_created_idx").on(t.createdAt)],
 );
