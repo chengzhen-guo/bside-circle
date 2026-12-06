@@ -35,7 +35,11 @@ export default async function AdminPage() {
 
   return (
     <div className="space-y-8">
-      <h1 className="text-xl font-bold">{t.admin.title}</h1>
+      <div className="flex flex-wrap items-center gap-3">
+        <h1 className="text-xl font-bold">{t.admin.title}</h1>
+        <Link href="/admin/metrics" className="text-sm text-accent underline">{locale === "zh-CN" ? "运营指标" : "Ops metrics"}</Link>
+        <Link href="/members/review" className="text-sm text-muted underline">{locale === "zh-CN" ? "入会审批" : "Membership review"}</Link>
+      </div>
 
       <section className="space-y-3">
         <h2 className="font-semibold">{t.admin.cases} ({cases.length})</h2>
