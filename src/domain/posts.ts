@@ -16,6 +16,8 @@ import { areaById } from "@/src/lib/geo";
 import { getEmbedder } from "@/src/search/embedding";
 import { audit } from "@/src/safety/audit";
 import { checkContent } from "@/src/safety/policy";
+import { assertWithinLimits } from "@/src/safety/abuse";
+import { notify } from "./notifications";
 import { isModerator, requireActive, type Viewer } from "./actor";
 
 /* ───────────────────────── Visibility (single source of truth) ───────────────────────── */
@@ -126,6 +128,72 @@ export async function createPost(
   return { post, policy };
 }
 
+/* ───────────────────────── Edit ───────────────────────── */
+
+export const editPostSchema = createPostSchema.pick({
+  title: true,
+  body: true,
+  city: true,
+  tags: true,
+  eventStartsAt: true,
+  eventEndsAt: true,
+});
+export type EditPostInput = z.input<typeof editPostSchema>;
+
+/**
+ * Author-only edit. Content is re-checked: a newly flagged post goes back to `pending`
+ * with a moderation case, so editing can never slip content past review.
+ * Moderator-imposed states (limited/removed) are never lifted by an edit.
+ */
+export async function editPost(db: Db, viewer: Viewer, id: string, input: EditPostInput) {
+  const actor = requireActive(viewer);
+  const row = await getOwnPostForEdit(db, actor, id);
+  const data = editPostSchema.parse(input);
+  if (data.eventStartsAt && data.eventEndsAt && data.eventEndsAt < data.eventStartsAt) {
+    throw new AppError("invalid", "event_end_before_start");
+  }
+  const policy = checkContent(data.title, data.body, data.tags.join(" "));
+  const embedding = await getEmbedder().embed(`${data.title}\n${data.body}\n${data.tags.join(" ")}`);
+  const status = policy.decision === "review" && row.status === "active" ? "pending" : row.status;
+
+  const [post] = await db
+    .update(posts)
+    .set({ ...data, status, embedding, editedAt: new Date() })
+    .where(eq(posts.id, id))
+    .returning();
+
+  if (policy.decision === "review") {
+    const [open] = await db
+      .select({ id: moderationCases.id })
+      .from(moderationCases)
+      .where(
+        and(eq(moderationCases.targetType, "post"), eq(moderationCases.targetId, id), eq(moderationCases.status, "open")),
+      )
+      .limit(1);
+    if (!open) {
+      await db.insert(moderationCases).values({
+        targetType: "post",
+        targetId: id,
+        trigger: "policy_check",
+        priority: policy.priority,
+        signals: policy.signals,
+      });
+    }
+  }
+  await audit(db, { actorId: actor.id, action: "post.edit", targetType: "post", targetId: id, metadata: { status } });
+  return { post, policy };
+}
+
+/** Raw post row for the author's edit form (author only; removed posts are not editable). */
+export async function getOwnPostForEdit(db: Db, viewer: Viewer, id: string) {
+  const actor = requireActive(viewer);
+  const [row] = await db.select().from(posts).where(eq(posts.id, id)).limit(1);
+  if (!row || row.authorId !== actor.id || row.status === "deleted" || row.status === "removed") {
+    throw new AppError("not_found");
+  }
+  return row;
+}
+
 /* ───────────────────────── Read ───────────────────────── */
 
 export const postCardFields = {
@@ -142,6 +210,7 @@ export const postCardFields = {
   isSynthetic: posts.isSynthetic,
   origin: posts.origin,
   createdAt: posts.createdAt,
+  editedAt: posts.editedAt,
   authorId: posts.authorId,
   authorHandle: profiles.handle,
   authorName: profiles.displayName,
@@ -263,6 +332,7 @@ export const commentSchema = z.object({ body: z.string().trim().min(1).max(2000)
 
 export async function addComment(db: Db, viewer: Viewer, postId: string, body: string) {
   const actor = await assertInteractable(db, viewer, postId);
+  assertWithinLimits(actor.id, "comment");
   const data = commentSchema.parse({ body });
   const policy = checkContent(data.body);
   const [c] = await db
@@ -277,8 +347,24 @@ export async function addComment(db: Db, viewer: Viewer, postId: string, body: s
       priority: policy.priority,
       signals: policy.signals,
     });
+  } else {
+    // Flagged comments don't notify until reviewed (avoids delivering harassment).
+    const [p] = await db.select({ authorId: posts.authorId }).from(posts).where(eq(posts.id, postId));
+    if (p && p.authorId !== actor.id) {
+      await notify(db, p.authorId, "comment", { postId, commentId: c.id, by: actor.handle });
+    }
   }
   return c;
+}
+
+/** Comment author soft-deletes their own comment. Moderators use applyModeration instead. */
+export async function deleteOwnComment(db: Db, viewer: Viewer, commentId: string) {
+  const actor = requireActive(viewer);
+  const [c] = await db.select().from(comments).where(eq(comments.id, commentId)).limit(1);
+  if (!c || c.authorId !== actor.id || c.status === "deleted") throw new AppError("not_found");
+  await db.update(comments).set({ status: "deleted" }).where(eq(comments.id, commentId));
+  await audit(db, { actorId: actor.id, action: "comment.delete_own", targetType: "comment", targetId: commentId });
+  return c.postId;
 }
 
 export async function listComments(db: Db, viewer: Viewer, postId: string) {

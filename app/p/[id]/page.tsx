@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { addCommentAction, deletePostAction, toggleBookmarkAction, toggleLikeAction } from "@/app/actions";
+import { addCommentAction, deletePostAction, moderateAction, toggleBookmarkAction, toggleLikeAction } from "@/app/actions";
+import { deleteCommentAction } from "@/app/(community)/actions";
+import { communityDict } from "@/src/lib/i18n/features/community";
 import { Flash } from "@/components/flash";
 import { areaName, SyntheticBadge } from "@/components/post-card";
 import { ReportForm } from "@/components/report-form";
@@ -34,6 +36,7 @@ export default async function PostPage({
   const comments = await listComments(db, viewer, id);
   const isOwner = viewer?.id === post.authorId;
   const ch = t.channels[post.channel as keyof typeof t.channels];
+  const cd = communityDict(locale);
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
@@ -56,6 +59,7 @@ export default async function PostPage({
         <p className="text-xs text-muted">
           {t.post.by} <Link href={`/u/${post.authorHandle}`} className="hover:text-accent">{post.authorName} @{post.authorHandle}</Link> ·{" "}
           {formatLocal(post.createdAt, locale)}
+          {post.editedAt && <span title={formatLocal(post.editedAt, locale)}> · {cd.edited}</span>}
         </p>
         <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
           {viewer && post.status === "active" && (
@@ -69,6 +73,9 @@ export default async function PostPage({
                 <button className={`btn ${post.bookmarked ? "btn-primary" : "btn-ghost"}`}>☆ {post.bookmarked ? t.post.bookmarked : t.post.bookmark}</button>
               </form>
             </>
+          )}
+          {isOwner && post.status !== "removed" && (
+            <Link href={`/p/${post.id}/edit`} className="btn btn-ghost">{cd.edit}</Link>
           )}
           {isOwner && (
             <form action={deletePostAction}>
@@ -95,6 +102,20 @@ export default async function PostPage({
               <p className="mt-1 whitespace-pre-wrap">{c.body}</p>
               {viewer && viewer.id !== c.authorId && (
                 <ReportForm t={t} targetType="comment" targetId={c.id} next={`/p/${post.id}`} />
+              )}
+              {viewer?.id === c.authorId && (
+                <form action={deleteCommentAction}>
+                  <input type="hidden" name="commentId" value={c.id} />
+                  <button className="text-xs text-muted underline hover:text-red-700">{cd.deleteComment}</button>
+                </form>
+              )}
+              {isModerator(viewer) && viewer?.id !== c.authorId && (
+                <form action={moderateAction}>
+                  <input type="hidden" name="targetType" value="comment" />
+                  <input type="hidden" name="targetId" value={c.id} />
+                  <input type="hidden" name="action" value="remove" />
+                  <button className="text-xs text-red-700 underline">{cd.removeComment}</button>
+                </form>
               )}
             </li>
           ))}

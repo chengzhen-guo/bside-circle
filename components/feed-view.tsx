@@ -1,14 +1,19 @@
 import Link from "next/link";
+import { LoadMore, parseBefore } from "@/components/load-more";
 import { ChannelNav, PostCard } from "@/components/post-card";
 import { getDb } from "@/src/db/client";
 import { listFeed } from "@/src/domain/posts";
+import { communityDict } from "@/src/lib/i18n/features/community";
 import { getDict } from "@/src/lib/i18n/server";
 import { getViewer } from "@/src/lib/session";
 
-export async function FeedView({ channel }: { channel?: string }) {
+const PAGE_SIZE = 30;
+
+export async function FeedView({ channel, before }: { channel?: string; before?: string }) {
   const { locale, t } = await getDict();
   const viewer = await getViewer();
-  const posts = await listFeed(await getDb(), viewer, { channel, limit: 30 });
+  const cursor = parseBefore(before);
+  const posts = await listFeed(await getDb(), viewer, { channel, before: cursor, limit: PAGE_SIZE });
   const ch = channel ? t.channels[channel as keyof typeof t.channels] : undefined;
   return (
     <div className="space-y-4">
@@ -21,7 +26,7 @@ export async function FeedView({ channel }: { channel?: string }) {
       </section>
       <ChannelNav t={t} active={channel} />
       <h2 className="text-sm font-semibold text-muted">{t.feed.latest}</h2>
-      {posts.length === 0 ? (
+      {posts.length === 0 && !cursor ? (
         <div className="card p-8 text-center text-sm text-muted">
           <p>{t.feed.empty}</p>
           <Link href="/ai" className="mt-2 inline-block text-ai underline">{t.feed.tryAi}</Link>
@@ -33,6 +38,13 @@ export async function FeedView({ channel }: { channel?: string }) {
           ))}
         </div>
       )}
+      <LoadMore
+        basePath={channel ? `/c/${channel}` : "/"}
+        items={posts}
+        pageSize={PAGE_SIZE}
+        hasCursor={!!cursor}
+        labels={communityDict(locale)}
+      />
     </div>
   );
 }
