@@ -136,7 +136,7 @@ function Answer({ res, t, locale, onDraft }: { res: DiscoveryResponse; t: Dict; 
       )}
 
       {res.external.length > 0 && (
-        <section className="space-y-2">
+        <section className="space-y-2" data-testid="ai-external-results">
           <h3 className="text-xs font-semibold text-muted">{t.ai.external} · {res.external.length}</h3>
           <p className="text-xs text-muted">{t.ai.externalNote}</p>
           {res.external.map((c) => <ExternalResult key={`${c.source}:${c.externalId}`} c={c} t={t} locale={locale} />)}
@@ -207,7 +207,7 @@ function DraftPreview({ draft, t, locale, loggedIn }: { draft: InvitationDraft; 
     origin: "ai_draft",
   });
   return (
-    <div className="space-y-2 rounded-2xl border-2 border-dashed border-ai bg-ai-soft p-4">
+    <div className="space-y-2 rounded-2xl border-2 border-dashed border-ai bg-ai-soft p-4" data-testid="ai-draft-preview">
       <h3 className="text-sm font-semibold text-ai">✎ {t.ai.draftTitle}</h3>
       <input value={title} onChange={(e) => setTitle(e.target.value)} className="input" maxLength={120} aria-label={t.post.title} />
       <textarea value={body} onChange={(e) => setBody(e.target.value)} className="input" rows={8} maxLength={8000} aria-label={t.post.body} />

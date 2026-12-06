@@ -23,6 +23,7 @@ pnpm dev                       # http://localhost:3000
 | `pnpm dev` | 开发服务器 |
 | `pnpm build && pnpm start` | 生产构建 |
 | `pnpm lint` / `pnpm typecheck` / `pnpm test` | 质量检查（`pnpm ci` 一次执行） |
+| `pnpm test:e2e` | Playwright 关键流程 e2e（首次需 `pnpm exec playwright install chromium`；自动在 3200 端口启动 dev server，使用全新的 `.data/e2e` PGlite 与合成数据） |
 | `pnpm db:generate` | 修改 `src/db/schema.ts` 后生成新的 SQL 迁移到 `drizzle/` |
 | `pnpm db:reset` | 删除本地 PGlite 数据（下次 `pnpm dev` 重新迁移与播种） |
 | `pnpm jobs:purge-external` | 清理过期 / 撤销来源的外部缓存（部署时用 cron） |

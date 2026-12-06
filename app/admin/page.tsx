@@ -39,7 +39,7 @@ export default async function AdminPage() {
         <h2 className="font-semibold">{t.admin.cases} ({cases.length})</h2>
         {cases.length === 0 && <p className="text-sm text-muted">{t.admin.noReports}</p>}
         {cases.map((c) => (
-          <div key={c.id} className={`card space-y-2 p-4 ${c.priority === "urgent" ? "border-red-500" : ""}`}>
+          <div key={c.id} data-testid="moderation-case" className={`card space-y-2 p-4 ${c.priority === "urgent" ? "border-red-500" : ""}`}>
             <div className="flex flex-wrap items-center gap-2 text-xs">
               <span className={`badge ${c.priority === "urgent" ? "bg-red-600 text-white" : "bg-accent-soft text-accent"}`}>{c.priority}</span>
               <span className="badge bg-ai-soft text-ai">{c.trigger}</span>
