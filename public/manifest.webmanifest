@@ -1,0 +1,9 @@
+{
+  "name": "B-Side Circle",
+  "short_name": "Circle",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fbfaf7",
+  "theme_color": "#b4532a",
+  "icons": [{ "src": "/favicon.ico", "sizes": "48x48", "type": "image/x-icon" }]
+}

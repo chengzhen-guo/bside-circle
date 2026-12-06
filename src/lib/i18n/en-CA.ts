@@ -1,0 +1,62 @@
+import type { Dict } from "./zh-CN";
+
+export const enCA: Dict = {
+  brand: "B-Side Circle",
+  tagline: "Discover the other side of life · GTA local community",
+  nav: { classic: "Community", ai: "Circle AI", newPost: "New post", search: "Search", admin: "Admin", login: "Log in", register: "Sign up", logout: "Log out", me: "My profile", bookmarks: "Bookmarks" },
+  channels: {
+    lifestyle: { name: "Lifestyle", desc: "Daily life, hobbies, culture" },
+    companions: { name: "Companions", desc: "Non-commercial activity invitations" },
+    connections: { name: "Connections", desc: "Voluntary, non-commercial social connections" },
+    showcase: { name: "Showcase", desc: "Work, skills, creativity" },
+    "side-projects": { name: "Side Projects", desc: "Lawful venture ideas, experience and collaboration" },
+    discussion: { name: "Discussion", desc: "Community and lawful public topics" },
+  },
+  feed: { latest: "Latest", all: "All", empty: "Nothing here yet. Be the first to post!", tryAi: "Or ask Circle AI what's happening nearby" },
+  post: {
+    title: "Title", body: "Body", channel: "Channel", city: "Area (coarse, optional)", tags: "Tags (comma separated)",
+    eventStart: "Event starts (optional)", eventEnd: "Event ends (optional)", visibility: "Visibility",
+    visPublic: "Public", visMembers: "Signed-in users", visPrivate: "Only me",
+    submit: "Publish", comments: "Comments", addComment: "Write a comment…", commentSubmit: "Comment",
+    like: "Like", bookmark: "Bookmark", bookmarked: "Bookmarked", report: "Report", delete: "Delete",
+    pendingNotice: "This post is awaiting human review and is only visible to you until approved.",
+    limitedNotice: "This post has been limited.",
+    synthetic: "Demo content", by: "Posted by", noComments: "No comments yet.",
+    rules: "No ads, price lists, transaction brokering, private contact details or exact addresses. Content violating community rules will be limited or removed.",
+    deleted: "This content was deleted or is not visible.",
+  },
+  report: {
+    title: "Report", reason: "Reason", details: "Details (optional)", submit: "Submit report", thanks: "Thanks — a person will review this soon.",
+    reasons: {
+      spam: "Spam", commercial_solicitation: "Commercial solicitation / ads", illegal_transaction: "Illegal transaction", harassment: "Harassment",
+      scam: "Scam", exploitation: "Exploitation or coercion", minor_safety: "Minor safety", non_consensual_intimate: "Non-consensual intimate content",
+      privacy: "Privacy violation", copyright: "Copyright", other: "Other",
+    },
+  },
+  auth: {
+    email: "Email", password: "Password (min 10 characters)", handle: "Handle (letters, digits, underscore)", displayName: "Display name",
+    loginTitle: "Log in to B-Side Circle", registerTitle: "Join B-Side Circle", loginCta: "Log in", registerCta: "Sign up",
+    noAccount: "No account yet?", haveAccount: "Already have an account?",
+    consent: "I have read and agree to the community rules and privacy notice. Creating an account does not make me a cooperative member.",
+    invalid: "Incorrect email or password", banned: "This account is restricted", exists: "Email or handle already in use", rateLimited: "Too many attempts, please try again later",
+  },
+  profile: { posts: "Posts", joined: "Joined", follow: "Follow", unfollow: "Unfollow", edit: "Edit profile", bio: "Bio", interests: "Interests (comma separated)", save: "Save" },
+  search: { placeholder: "Search posts, interests, areas…", results: "Results", none: "No matching posts." },
+  ai: {
+    title: "Circle AI", subtitle: "Find local GTA activities, companions and community posts in plain language",
+    placeholder: "e.g. Any tea or board game meetups in Markham this weekend?", send: "Send",
+    examples: ["这周末万锦有没有喝茶或桌游的活动？", "Anyone up for badminton in North York?", "Looking for photography fans in Toronto", "Any hiking groups in Richmond Hill this weekend?"],
+    understood: "What I understood", native: "Circle community posts", external: "External sources", source: "Source", verifiedAt: "Verified", openOriginal: "Open original",
+    nativeBadge: "Circle native", externalBadge: "External", externalNote: "External authors are not Circle members. Check the original source for accuracy.",
+    noResults: "I couldn't find anything matching. I won't make results up.", draftOffer: "Want me to draft an invitation? You can fully preview and edit it before publishing.",
+    draftCta: "Draft an invitation", draftTitle: "Invitation draft (not published)", draftConfirm: "Confirm & publish", draftEdit: "Edit in composer",
+    draftLoginRequired: "Log in to publish.", refused: "These sources are not authorized and were not called:", disclaimer: "AI only organizes retrieved results. It never posts, messages or contacts anyone for you.",
+    thinking: "Searching…",
+  },
+  admin: {
+    title: "Admin", reports: "Open reports", cases: "Review queue", sources: "Source policies", audit: "Audit log",
+    approve: "Approve", limit: "Limit", remove: "Remove", dismiss: "Dismiss", restore: "Restore", suspend: "Suspend user", ban: "Ban user",
+    noReports: "Nothing to review.", status: "Status", uses: "Allowed uses", revoke: "Revoke", forbidden: "You don't have access.",
+  },
+  common: { back: "Back", save: "Save", cancel: "Cancel", loading: "Loading…", optional: "optional", error: "Something went wrong, please try again", loginRequired: "Please log in first", switchLang: "中文" },
+};

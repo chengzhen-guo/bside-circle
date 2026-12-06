@@ -1,0 +1,113 @@
+@import "tailwindcss";
+
+:root {
+  --background: #fbfaf7;
+  --foreground: #1c1b19;
+  --muted: #6b6860;
+  --card: #ffffff;
+  --border: #e7e4dc;
+  --accent: #b4532a;
+  --accent-soft: #f6e7df;
+  --ai: #3c4fa8;
+  --ai-soft: #e8ebf8;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-card: var(--card);
+  --color-border: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-ai: var(--ai);
+  --color-ai-soft: var(--ai-soft);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #141311;
+    --foreground: #ece9e2;
+    --muted: #a19d93;
+    --card: #1d1c19;
+    --border: #2f2d29;
+    --accent: #e0875c;
+    --accent-soft: #3a261c;
+    --ai: #9aa9ef;
+    --ai-soft: #22283f;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+}
+
+@utility input {
+  width: 100%;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border);
+  background: var(--card);
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  outline: none;
+  &:focus {
+    border-color: var(--accent);
+  }
+}
+
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+@utility btn-primary {
+  background: var(--accent);
+  color: white;
+  &:hover {
+    opacity: 0.9;
+  }
+}
+
+@utility btn-ai {
+  background: var(--ai);
+  color: white;
+  &:hover {
+    opacity: 0.9;
+  }
+}
+
+@utility btn-ghost {
+  border: 1px solid var(--border);
+  background: var(--card);
+  &:hover {
+    background: var(--accent-soft);
+  }
+}
+
+@utility card {
+  border-radius: 0.75rem;
+  border: 1px solid var(--border);
+  background: var(--card);
+}
+
+@utility badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  padding: 0.125rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+}

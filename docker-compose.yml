@@ -1,0 +1,15 @@
+# Optional: real PostgreSQL + pgvector for local development.
+# Usage: docker compose up -d, then set DATABASE_URL in .env.local.
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: circle
+      POSTGRES_PASSWORD: circle_local_only
+      POSTGRES_DB: circle
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+volumes:
+  pgdata:
