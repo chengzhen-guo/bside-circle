@@ -79,7 +79,7 @@ export const createPostSchema = z.object({
   eventEndsAt: optionalDate,
   visibility: z.enum(["public", "members", "private"]).default("public"),
   locale: z.enum(["zh-CN", "en-CA"]).default("zh-CN"),
-  origin: z.enum(["native", "ai_draft"]).default("native"),
+  origin: z.enum(["native", "ai_draft", "creator_import"]).default("native"),
 });
 export type CreatePostInput = z.input<typeof createPostSchema>;
 
