@@ -17,7 +17,6 @@ import { getEmbedder } from "@/src/search/embedding";
 import { audit } from "@/src/safety/audit";
 import { assertWithinLimits } from "@/src/safety/abuse";
 import { checkContent } from "@/src/safety/policy";
-import { assertWithinLimits } from "@/src/safety/abuse";
 import { notify } from "./notifications";
 import { isModerator, requireActive, type Viewer } from "./actor";
 
