@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
+import { privacyDict } from "@/src/lib/i18n/features/privacy";
 import { updateProfileAction } from "@/app/actions";
 import { AreaSelect } from "@/components/area-select";
 import { Flash } from "@/components/flash";
@@ -24,6 +26,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         <label className="block"><span className="text-xs text-muted">{t.profile.interests}</span><input name="interests" defaultValue={p.interests.join(", ")} className="input" /></label>
         <button className="btn btn-primary">{t.profile.save}</button>
       </form>
+      <Link href="/account/privacy" className="text-sm underline">{privacyDict(locale).link}</Link>
     </div>
   );
 }
