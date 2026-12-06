@@ -15,6 +15,7 @@ import { flags } from "@/src/lib/flags";
 import { areaById } from "@/src/lib/geo";
 import { getEmbedder } from "@/src/search/embedding";
 import { audit } from "@/src/safety/audit";
+import { assertWithinLimits } from "@/src/safety/abuse";
 import { checkContent } from "@/src/safety/policy";
 import { assertWithinLimits } from "@/src/safety/abuse";
 import { notify } from "./notifications";
@@ -99,6 +100,7 @@ export async function createPost(
 ) {
   const actor = requireActive(viewer);
   const data = createPostSchema.parse(input);
+  assertWithinLimits(actor.id, "post");
   if (data.eventStartsAt && data.eventEndsAt && data.eventEndsAt < data.eventStartsAt) {
     throw new AppError("invalid", "event_end_before_start");
   }

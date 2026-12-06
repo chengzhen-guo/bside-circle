@@ -15,6 +15,7 @@ import { AppError } from "@/src/lib/errors";
 import { requireActive, requireModerator, type Viewer } from "@/src/domain/actor";
 import { notify } from "@/src/domain/notifications";
 import { audit } from "./audit";
+import { assertWithinLimits } from "./abuse";
 
 export const REPORT_REASONS = [
   "spam",
@@ -42,6 +43,7 @@ export const reportSchema = z.object({
 export async function createReport(db: Db, viewer: Viewer, input: z.input<typeof reportSchema>) {
   const actor = requireActive(viewer);
   const data = reportSchema.parse(input);
+  assertWithinLimits(actor.id, "report");
   const priority = URGENT.has(data.reason) ? "urgent" : "normal";
 
   let [kase] = await db
