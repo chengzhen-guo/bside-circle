@@ -4,6 +4,20 @@
 
 ## 交付记录
 
+### 2026-12-06 · 第二轮冲刺（全自动模式，5 个并行 Agent 团队）
+
+| 团队 | 交付 | 状态 |
+|---|---|---|
+| 主线程 | 共享 schema（notifications、creator_imports、data_requests、model_usage、posts.edited_at）+ 迁移 0001；运营指标页 `/admin/metrics`；成员中心 `/members`（flag 关闭）；合并与集成修复 | ✅ |
+| A · e2e | Playwright 配置与关键流程 spec、CI e2e job | ✅ 已合并，运行结果见下 |
+| B · 社区完善 | 帖子编辑（重新审核/重嵌入/已编辑标记）、评论删除、分页、站内通知 + 未读角标、申诉 UI 与审核员申诉队列、评论限流 | ✅ |
+| C · 创作者授权导入 | `/import`（只校验链接、绝不抓取；明确同意 + 版本；预览后确认）、撤回同步删除、`/source-removal` 公开移除申请 + 管理处理清缓存（ADR-0011） | ✅ |
+| D · 真实模型适配器 | Anthropic 适配器（fetch、超时、结构化输出、白名单）、全局/单用户日预算、用量台账 | 见下 |
+| E · 隐私与安全 | 数据导出、账户注销（PII 清除、内容隐藏）、发帖/举报限流、CSP + HSTS（ADR-0012） | ✅ |
+
+决策记录见 [`DECISIONS.md`](./DECISIONS.md)，团队协作方式见 ADR-0013。
+
+
 ### 2026-12-06 · P0 MVP 第一轮
 
 **测试结果**
