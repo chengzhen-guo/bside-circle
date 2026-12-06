@@ -7,6 +7,8 @@ import { ReportForm } from "@/components/report-form";
 import { getDb } from "@/src/db/client";
 import { isModerator } from "@/src/domain/actor";
 import { getPost, listComments } from "@/src/domain/posts";
+import { importProvenance } from "@/src/connectors/creator-import";
+import { importDict } from "@/src/lib/i18n/features/import";
 import { AppError } from "@/src/lib/errors";
 import { getDict } from "@/src/lib/i18n/server";
 import { getViewer } from "@/src/lib/session";
@@ -32,6 +34,7 @@ export default async function PostPage({
     throw e;
   }
   const comments = await listComments(db, viewer, id);
+  const provenance = post.origin === "creator_import" ? await importProvenance(db, id) : null;
   const isOwner = viewer?.id === post.authorId;
   const ch = t.channels[post.channel as keyof typeof t.channels];
 
@@ -46,6 +49,12 @@ export default async function PostPage({
           {post.city && <span>📍 {areaName(post.city, locale)}</span>}
           {post.isSynthetic && <SyntheticBadge t={t} />}
           {post.origin === "ai_draft" && <span className="badge bg-ai-soft text-ai">✦ AI draft · user confirmed</span>}
+          {post.origin === "creator_import" && (
+            <span className="badge bg-accent-soft text-accent">
+              {importDict(locale).provenance}
+              {provenance && <> · <a href={provenance.originalUrl} target="_blank" rel="noopener noreferrer nofollow ugc" className="underline">{importDict(locale).originalLink}</a></>}
+            </span>
+          )}
         </div>
         <h1 className="text-2xl font-bold leading-tight">{post.title}</h1>
         {post.eventStartsAt && (

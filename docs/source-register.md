@@ -6,7 +6,7 @@
 | source | 状态 | 允许用途 | 保留 | 审阅记录 / 待办 |
 |---|---|---|---|---|
 | `mock-events` | approved（仅开发环境，生产不写入） | search, display, summarize | 不缓存 | Synthetic fixtures，`.example` 域名，用于验证 Gateway 全流程 |
-| `xiaohongshu` | pending | — | — | 未确认官方全站搜索 API。优先方案：创作者粘贴本人笔记链接 + 提交自有素材，用户确认后生成原生帖。第三方数据接口需核实来源与商用、摘要、缓存、展示权利 |
+| `xiaohongshu` | pending（搜索 Connector）；创作者授权导入路径已实现 | —（导入路径不调用任何小红书接口） | — | 未确认官方全站搜索 API，搜索 Connector 保持禁用。**已实现**创作者授权导入（`/import`，ADR-0011）：创作者粘贴本人笔记链接（仅校验 https/公网域名，从不抓取）+ 自行粘贴文字，AI 辅助预览，勾选授权声明（`consentVersion` 记录）后生成 `origin=creator_import` 原生帖；可随时撤回（帖子删除、Embedding 清除）。外部内容移除请求：`/source-removal`（公开，管理员处理并清除缓存）。第三方数据接口仍需核实来源与商用、摘要、缓存、展示权利 |
 | `eventbrite` | pending | — | — | 核实 API 资格、展示/缓存条款、归属要求 |
 | `meetup` | pending | — | — | 核实 API 资格与用途限制 |
 | `google-places` | pending | — | — | 仅官方 Places API；遵守展示、缓存（多数字段不可长期缓存）与归属限制 |

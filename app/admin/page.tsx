@@ -9,6 +9,7 @@ import { getDict } from "@/src/lib/i18n/server";
 import { getViewer } from "@/src/lib/session";
 import { flags } from "@/src/lib/flags";
 import { formatLocal } from "@/src/lib/time";
+import { SourceRemovals } from "@/components/admin/source-removals";
 
 function ActionButton({ c, action, label, danger }: { c: { id: string; targetType: string; targetId: string }; action: string; label: string; danger?: boolean }) {
   return (
@@ -97,6 +98,8 @@ export default async function AdminPage() {
           </table>
         </div>
       </section>
+
+      <SourceRemovals />
 
       <section className="space-y-2">
         <h2 className="font-semibold">{t.admin.audit}</h2>

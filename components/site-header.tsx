@@ -29,6 +29,7 @@ export async function SiteHeader() {
           {viewer ? (
             <>
               <Link href="/new" className="btn btn-primary py-1">{t.nav.newPost}</Link>
+              <Link href="/import" className="rounded-md px-2 py-1 hover:bg-accent-soft">{locale === "zh-CN" ? "导入" : "Import"}</Link>
               <Link href="/bookmarks" className="rounded-md px-2 py-1 hover:bg-accent-soft">{t.nav.bookmarks}</Link>
               <Link href={`/u/${viewer.handle}`} className="rounded-md px-2 py-1 hover:bg-accent-soft">{viewer.displayName}</Link>
               <form action={logoutAction}>
