@@ -13,6 +13,7 @@ import {
 } from "@/src/db/schema";
 import { AppError } from "@/src/lib/errors";
 import { requireActive, requireModerator, type Viewer } from "@/src/domain/actor";
+import { notify } from "@/src/domain/notifications";
 import { audit } from "./audit";
 
 export const REPORT_REASONS = [
@@ -122,6 +123,13 @@ export async function applyModeration(
     targetId,
     metadata: { caseId: input.caseId, reason: input.reason },
   });
+  // Tell the content owner (ids + action label only; never the report details or reporter).
+  if (action !== "dismiss") {
+    const ownerId = targetType === "user" ? targetId : await authorOf(db, targetType, targetId);
+    if (ownerId && ownerId !== mod.id) {
+      await notify(db, ownerId, "moderation", { actionId: act.id, action, targetType, targetId });
+    }
+  }
   return act;
 }
 
@@ -166,8 +174,28 @@ export async function createAppeal(db: Db, viewer: Viewer, actionId: string, sta
     act.targetType === "user" ? act.targetId : await authorOf(db, act.targetType as "post" | "comment", act.targetId);
   if (owner !== actor.id) throw new AppError("forbidden");
   const text = z.string().trim().min(5).max(2000).parse(statement);
+  const [dup] = await db
+    .select({ id: appeals.id })
+    .from(appeals)
+    .where(and(eq(appeals.actionId, actionId), eq(appeals.appellantId, actor.id), eq(appeals.status, "open")));
+  if (dup) throw new AppError("conflict", "appeal_open");
   const [ap] = await db.insert(appeals).values({ actionId, appellantId: actor.id, statement: text }).returning();
   return ap;
+}
+
+/** The moderation action as seen by its affected owner (for the appeal form). */
+export async function getActionForOwner(db: Db, viewer: Viewer, actionId: string) {
+  const actor = requireActive(viewer);
+  const [act] = await db.select().from(moderationActions).where(eq(moderationActions.id, actionId));
+  if (!act) throw new AppError("not_found");
+  const owner =
+    act.targetType === "user" ? act.targetId : await authorOf(db, act.targetType as "post" | "comment", act.targetId);
+  if (owner !== actor.id) throw new AppError("not_found");
+  const [open] = await db
+    .select({ id: appeals.id })
+    .from(appeals)
+    .where(and(eq(appeals.actionId, actionId), eq(appeals.appellantId, actor.id), eq(appeals.status, "open")));
+  return { id: act.id, action: act.action, targetType: act.targetType, targetId: act.targetId, createdAt: act.createdAt, hasOpenAppeal: !!open };
 }
 
 export async function resolveAppeal(db: Db, viewer: Viewer, appealId: string, outcome: "upheld" | "overturned") {
@@ -183,4 +211,26 @@ export async function resolveAppeal(db: Db, viewer: Viewer, appealId: string, ou
     await applyModeration(db, mod, { targetType: act.targetType, targetId: act.targetId, action: reverse, reason: `appeal ${appealId}` });
   }
   await audit(db, { actorId: mod.id, action: `appeal.${outcome}`, targetType: "appeal", targetId: appealId });
+  await notify(db, ap.appellantId, "appeal", { appealId, actionId: ap.actionId, outcome });
+}
+
+/** Moderator queue of open appeals with the original action (for a reviewer ≠ original moderator). */
+export async function listOpenAppeals(db: Db, viewer: Viewer) {
+  requireModerator(viewer);
+  return db
+    .select({
+      id: appeals.id,
+      statement: appeals.statement,
+      createdAt: appeals.createdAt,
+      actionId: moderationActions.id,
+      action: moderationActions.action,
+      targetType: moderationActions.targetType,
+      targetId: moderationActions.targetId,
+      originalModeratorId: moderationActions.actorId,
+    })
+    .from(appeals)
+    .innerJoin(moderationActions, eq(moderationActions.id, appeals.actionId))
+    .where(eq(appeals.status, "open"))
+    .orderBy(appeals.createdAt)
+    .limit(100);
 }

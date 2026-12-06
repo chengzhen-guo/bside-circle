@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { desc } from "drizzle-orm";
 import { moderateAction, revokeSourceAction } from "@/app/actions";
+import { AppealsQueue } from "@/components/admin/appeals-queue";
 import { getDb } from "@/src/db/client";
 import { auditLogs, sourcePolicies } from "@/src/db/schema";
 import { isModerator } from "@/src/domain/actor";
@@ -67,6 +68,8 @@ export default async function AdminPage() {
           </div>
         ))}
       </section>
+
+      <AppealsQueue />
 
       <section className="space-y-3">
         <h2 className="font-semibold">{t.admin.sources}</h2>

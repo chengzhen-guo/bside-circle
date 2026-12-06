@@ -3,6 +3,7 @@ import { logoutAction, setLocaleAction } from "@/app/actions";
 import { getDict } from "@/src/lib/i18n/server";
 import { getViewer } from "@/src/lib/session";
 import { isModerator } from "@/src/domain/actor";
+import { NotificationsLink } from "@/components/notifications-link";
 
 export async function SiteHeader() {
   const { locale, t } = await getDict();
@@ -30,6 +31,8 @@ export async function SiteHeader() {
             <>
               <Link href="/new" className="btn btn-primary py-1">{t.nav.newPost}</Link>
               <Link href="/bookmarks" className="rounded-md px-2 py-1 hover:bg-accent-soft">{t.nav.bookmarks}</Link>
+              <NotificationsLink />
+
               <Link href={`/u/${viewer.handle}`} className="rounded-md px-2 py-1 hover:bg-accent-soft">{viewer.displayName}</Link>
               <form action={logoutAction}>
                 <button className="rounded-md px-2 py-1 text-muted hover:bg-accent-soft" type="submit">{t.nav.logout}</button>

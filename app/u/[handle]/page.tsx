@@ -8,9 +8,20 @@ import { getProfileByHandle } from "@/src/domain/profiles";
 import { AppError } from "@/src/lib/errors";
 import { getDict } from "@/src/lib/i18n/server";
 import { getViewer } from "@/src/lib/session";
+import { LoadMore, parseBefore } from "@/components/load-more";
+import { communityDict } from "@/src/lib/i18n/features/community";
 
-export default async function ProfilePage({ params }: { params: Promise<{ handle: string }> }) {
+const PAGE_SIZE = 30;
+
+export default async function ProfilePage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ handle: string }>;
+  searchParams: Promise<{ before?: string }>;
+}) {
   const { handle } = await params;
+  const cursor = parseBefore((await searchParams).before);
   const { locale, t } = await getDict();
   const viewer = await getViewer();
   const db = await getDb();
@@ -21,7 +32,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ handle
     if (e instanceof AppError) notFound();
     throw e;
   }
-  const posts = await listFeed(db, viewer, { authorId: profile.userId, limit: 30 });
+  const posts = await listFeed(db, viewer, { authorId: profile.userId, before: cursor, limit: PAGE_SIZE });
   const isSelf = viewer?.id === profile.userId;
   return (
     <div className="space-y-4">
@@ -55,6 +66,13 @@ export default async function ProfilePage({ params }: { params: Promise<{ handle
       <div className="grid gap-3">
         {posts.map((p) => <PostCard key={p.id} post={p} t={t} locale={locale} />)}
       </div>
+      <LoadMore
+        basePath={`/u/${encodeURIComponent(profile.handle)}`}
+        items={posts}
+        pageSize={PAGE_SIZE}
+        hasCursor={!!cursor}
+        labels={communityDict(locale)}
+      />
     </div>
   );
 }
