@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { draftInvitation } from "@/src/ai/draft";
+import { getDb } from "@/src/db/client";
 import { handle } from "@/src/lib/api";
 import { AppError } from "@/src/lib/errors";
 import { rateLimit } from "@/src/lib/rate-limit";
@@ -13,6 +14,6 @@ export async function POST(req: Request) {
     const viewer = await getViewer();
     if (!rateLimit(`draft:${viewer?.id ?? (await clientKey())}`, 20, 60_000)) throw new AppError("rate_limited");
     const { text, locale } = body.parse(await req.json());
-    return draftInvitation(text, locale);
+    return draftInvitation(text, locale, new Date(), { db: await getDb(), userId: viewer?.id ?? null });
   });
 }

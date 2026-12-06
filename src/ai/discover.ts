@@ -9,6 +9,8 @@ import { searchPosts } from "@/src/search/native";
 import { keywordScore, tokenize } from "@/src/search/tokenize";
 import { areaById } from "@/src/lib/geo";
 import { INTERESTS, parseIntent, type Intent } from "./intent";
+import { enhanceIntent } from "./enhance";
+import { getModelAdapter, isRealAdapter, type ModelAdapter } from "./model";
 
 export interface NativeCard {
   kind: "native";
@@ -62,6 +64,8 @@ export interface DiscoverDeps {
   now?: Date;
   /** Persist anonymous metrics (search_events). Default true. */
   log?: boolean;
+  /** Override the model adapter (tests). Default: getModelAdapter() — mock unless FEATURE_REAL_MODEL + key. */
+  modelAdapter?: ModelAdapter;
 }
 
 function snippet(body: string, max = 140) {
@@ -91,7 +95,12 @@ export async function discover(
 ): Promise<DiscoveryResponse> {
   const started = Date.now();
   const now = deps.now ?? new Date();
-  const intent = parseIntent(input.text, now, input.locale);
+  let intent = parseIntent(input.text, now, input.locale);
+  const adapter = deps.modelAdapter ?? getModelAdapter();
+  if (isRealAdapter(adapter)) {
+    // Enhancement only: the model may fill gaps from closed vocabularies; results still come from retrieval.
+    intent = await enhanceIntent(input.text, intent, { db, adapter, userId: viewer?.id ?? null, now });
+  }
 
   const nativeP = searchPosts(db, viewer, {
     text: intent.raw,

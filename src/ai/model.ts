@@ -1,6 +1,9 @@
+import { flags } from "@/src/lib/flags";
+import { AnthropicAdapter, DEFAULT_MODEL } from "./adapters/anthropic";
+
 /**
- * Model provider abstraction (ADR-0006). The MVP ships only the mock adapter;
- * a real adapter is enabled by FEATURE_REAL_MODEL once a provider and budget are approved.
+ * Model provider abstraction (ADR-0006). The mock adapter is the default; the Anthropic
+ * adapter is used only when FEATURE_REAL_MODEL is on AND ANTHROPIC_API_KEY is set.
  * Adapters are text-in/text-out helpers: they never get tools that publish, message or
  * change authorization state.
  */
@@ -11,11 +14,16 @@ export interface ModelRequest {
   data?: string;
   maxOutputTokens: number;
   timeoutMs: number;
+  /** Optional JSON schema for structured output; the caller still validates with zod. */
+  jsonSchema?: Record<string, unknown>;
 }
 export interface ModelResponse {
   text: string;
   costMicros: number;
   adapter: string;
+  model?: string;
+  inputTokens?: number;
+  outputTokens?: number;
 }
 export interface ModelAdapter {
   readonly id: string;
@@ -51,7 +59,15 @@ export async function completeWithFallback(
   }
 }
 
+/** Real adapter only when the flag is on and a key is present; otherwise the deterministic mock. */
 export function getModelAdapter(): ModelAdapter {
-  // No real provider is wired yet; see docs/ROADMAP.md P1.
+  const apiKey = process.env.ANTHROPIC_API_KEY;
+  if (flags.realModel && apiKey) {
+    return new AnthropicAdapter({ apiKey, model: process.env.CIRCLE_MODEL || DEFAULT_MODEL });
+  }
   return new MockModelAdapter();
+}
+
+export function isRealAdapter(a: ModelAdapter): boolean {
+  return a.id !== "mock";
 }
